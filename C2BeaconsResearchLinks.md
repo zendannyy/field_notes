@@ -1,0 +1,23 @@
+## C2 Beacon research Links 
+
+[- [alphahunt: Modular C2 Frameworks Redefine Threat Operations 2025–2026](https://blog.alphahunt.io/modular-c2-frameworks-quietly-redefine-threat-operations-for-2025-2026/)
+- [arXiv 2507.00189: Inside a Ready-to-Go Havoc C2 Infrastructure](https://arxiv.org/pdf/2507.00189)
+- [C2-Profiler (GitHub): beacon/URI/JA3 fingerprints](https://github.com/mazen91111/C2-Profiler)
+- [Corelight: New Sliver C2 Detection Released](https://corelight.com/blog/new-sliver-c2-detection-released-redteam-detected)
+- [cyber.wtf: Detection of C2 Traffic Using Suricata (Sliver, Havoc)](https://cyber.wtf/2024/12/06/detection-of-c2-using-suricata/)
+- [Decryption Digest: Detect C2 Beaconing: Network Log Analysis (CISA guidance, defaults)](https://www.decryptiondigest.com/blog/how-to-detect-c2-beaconing-traffic-network-logs)
+- [dnsguard (GitHub): per-framework URI/User-Agent indicators](https://github.com/mchandru-root/dnsguard)
+- [Google Cloud Threat Intelligence: SolarWinds Supply Chain to Compromise Multiple Global Victims With SUNBURST Backdoor](https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor)
+- [Hive Security: Cobalt Strike Detection & Hunting](https://hivesecurity.gitlab.io/blog/cobalt-strike-detection-hunting/)
+- [InfoSecStuff: C2 Frameworks That Dominate the Underground](https://infosecstuff.com/c2-frameworks-that-dominate-the-underground/)
+- [Kaspersky / Securelist: Vulnerabilities and exploits in Q3 2026 (C2 framework prevalence)](https://securelist.com/vulnerabilities-and-exploits-in-q3-2026/122124/)
+- [MITRE ATT&CK: T1001.003 Detection Strategies](https://attack.mitre.org/detectionstrategies/DET0470/)
+- [MITRE ATT&CK: T1071.001 Detection Strategies](https://attack.mitre.org/detectionstrategies/DET0027/)
+- [Recorded Future: 2025 Year in Review: Malicious Infrastructure](https://www.recordedfuture.com/research/2025-year-in-review-malicious-infrastructure)
+- [Red Canary: Threat Detection Report: C2 Frameworks](https://redcanary.com/threat-detection-report/trends/c2-frameworks/)
+- [SecurityScientist: 12 Questions and Answers About Havoc](https://www.securityscientist.net/blog/12-questions-and-answers-about-havoc-c2-framework/)
+- [Splunk: Modern C2 Attacks: Detect & Defend (HazyBeacon, cloud C2)](https://www.splunk.com/en_us/blog/learn/c2-command-and-control.html)
+- [The DFIR Report: Cobalt Strike, a Defender's Guide Part 2 (JA3/JARM)](https://thedfirreport.com/2022/01/24/cobalt-strike-a-defenders-guide-part-2/)
+- [US Patent 12107826: Cobalt Strike Beacon HTTP C2 heuristic detection (URI byte range)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12107826)
+- [Vectra: Cobalt Strike: Complete detection and defense guide for security teams](https://www.vectra.ai/topics/cobalt-strike)
+- [Vectra: Detecting Sliver C2](https://www.vectra.ai/blog/detecting-sliver-c2-when-advanced-beaconing-tries-to-hide-in-plain-sight)]
