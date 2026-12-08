@@ -2,15 +2,22 @@
 
 Nov 26, 2026
 
+  
 Beacon periodicity, outbound HTTPS/DNS behavior, and URI/payload entropy are the durable cross-framework chokepoints; they persist even when operators customize profiles, whereas per-framework signatures (JA3, byte-size ranges) are tunable and best used as contributing signals. Ranking below reflects malicious-use prevalence from 2025 & 2026 (Kaspersky/Securelist) and infrastructure telemetry.
+
+
 
 ## Top C2 beacons and their network indicators
 
 Sliver, Havoc, Metasploit, Mythic, COLDCAT, and Cobalt Strike were the most frequently used C2 frameworks in malicious attacks from Q2 2025 through Q3 2026 per Kaspersky data; Cobalt Strike remains Red Canary's most-observed framework in customer environments. Indicators below are network-observable (what you'd write detections against), not endpoint artifacts.
 
+  
+
 ![C2 Frameworks 2026](./images/C2Frameworks2026.png)
 [Source](https://securelist.com/vulnerabilities-and-exploits-in-q3-2026/122124/)
 
+  
+  
 | # | Framework (implant) | Key network-observable indicators | Reference source | Per-framework commonalities |
 | --- | --- | --- | --- | --- |
 | 1 | Cobalt Strike (Beacon) | Default HTTPS/443; malleable C2 profiles mimicking jQuery/OneDrive/Amazon; HTTP header/URI length 171–256 bytes with base64/netbios encoding; default JA3 a0e9f5d64349fb13191bc781f81f42e1 & 72a589da586844d7f0818ce684948eea, JARM 07d14d16...; team-server TCP 50050; some DNS servers return 0.0.0.0 when busy; DNS beacon uses A-record subdomain queries; ±30% jitter | [Vectra](https://www.vectra.ai/topics/cobalt-strike); [DFIR Report](https://thedfirreport.com/2022/01/24/cobalt-strike-a-defenders-guide-part-2/); [Hive Security](https://hivesecurity.gitlab.io/blog/cobalt-strike-detection-hunting/); [US Patent 12107826](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12107826) | Outbound HTTPS/443; malleable profiles; TLS-fingerprintable; periodic beacon + jitter |
@@ -20,6 +27,7 @@ Sliver, Havoc, Metasploit, Mythic, COLDCAT, and Cobalt Strike were the most freq
 | 5 | Brute Ratel C4 (Badger) | Badger User-Agent and URI patterns; traffic deliberately shaped to blend into legitimate web activity; Badger among the hardest-to-detect implants; licensing/watermarks limit spread; purpose-built for EDR evasion | [dnsguard](https://github.com/mchandru-root/dnsguard); [Vectra](https://www.vectra.ai/blog/detecting-sliver-c2-when-advanced-beaconing-tries-to-hide-in-plain-sight); [InfoSecStuff](https://infosecstuff.com/c2-frameworks-that-dominate-the-underground/) | HTTPS blend-in; low network footprint; TLS/UA-fingerprintable |
 | 6 | Mythic (multi-agent) | API endpoint and callback URI patterns; rated high-detectability on URI patterns; modular per-agent profiles (HTTP, DNS, WebSocket) so indicators vary by agent; flagged as a priority detection target for 2025–2026 | [dnsguard](https://github.com/mchandru-root/dnsguard); [alphahunt](https://blog.alphahunt.io/modular-c2-frameworks-quietly-redefine-threat-operations-for-2025-2026/); [InfoSecStuff](https://infosecstuff.com/c2-frameworks-that-dominate-the-underground/) | Callback URIs; modular profiles; cloud-integrated |
 
+  
 ## Cross-framework commonalities (the chokepoints)
 
 These behaviors are shared across most or all frameworks above, the highest-leverage detection surfaces, which is what a chokepoints approach targets.
@@ -41,12 +49,17 @@ These behaviors are shared across most or all frameworks above, the highest-leve
 
 - **Abuse of trusted cloud SaaS as C2 transport (2025–2026 trend).** Defenders now monitor for abuse of cloud APIs (Microsoft Graph, SharePoint); the HazyBeacon backdoor used AWS Lambda URLs over HTTPS to piggyback on trusted serverless infrastructure and avoid simple IP/domain blocking. also has used trusted communications channels (Discord, Slack, Telegram) to route its traffic, evading traditional C2 based detection. This erodes the domain/IP-reputation chokepoint and pushes detection toward behavior.
 
+  
+
 ## Caveat: payload size is the weakest signal
 
 Hard byte-size signatures are the least durable commonality. Cobalt Strike's 171–256 byte URI range is well-documented, and Sliver/Havoc payloads are relatively larger. But these are tunable per-profile and per-build, so they belong in a multi-factor rule as a contributing signal, not as standalone detections. The durable chokepoints are beacon periodicity, outbound HTTPS/DNS behavior, and entropy, since those persist even when operators customize.
 
-## Sources
 
+
+  
+## Sources
+  
 - [alphahunt: Modular C2 Frameworks Redefine Threat Operations 2025–2026](https://blog.alphahunt.io/modular-c2-frameworks-quietly-redefine-threat-operations-for-2025-2026/)
 - [arXiv 2507.00189: Inside a Ready-to-Go Havoc C2 Infrastructure](https://arxiv.org/pdf/2507.00189)
 - [Bitdefender APT36: A Nightmare of Vibeware](https://www.bitdefender.com/en-us/blog/businessinsights/apt36-nightmare-vibeware)
