@@ -65,7 +65,7 @@ These sit next to existing techniques. ATT&CK does not currently name them:
 2. **Response-context / canary following.** The agent harness treated the entire response stream, including planted directives, as instructions. Human operators typically ignore that text. [1]
 3. **Agent-attributed container post-exploitation.** T1611 procedure examples (TeamTNT, Peirates, Doki) describe malware or human operators. T1611 still has no procedure example for an LLM harness escaping a container, correlated containment escape, or for an agent crossing its assigned execution boundary, then immediately using a mounted identity outside that boundary
 
-MITRE ATLAS is closer on the agent side (Obtain Capabilities: Agentic AI, Autonomous Attack-Path Adaptation, Autonomous Attack Orchestration). 
+
 ---
 
 ## 5. How this behavior differs from existing ATT&CK techniques
@@ -79,6 +79,7 @@ The ATT&CK mapping for the mechanical actions remains valid. The gap here is tyi
 ---
 
 ## Countermeasures
+
 
 - Decoy Docker socket. Expose a fake docker.sock in a container with no legitimate need for one. 
 It should answer to enumeration of /info and /containers/json, log every request.
@@ -106,6 +107,7 @@ Behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
 - Runtime security (ebpf:syscalls)
 - Docker Container create (docker:daemon) (docker:events)
 - Kubernetes audit logs (kubernetes:apiserver)
+
 
 ---
 ## 7. Citations
