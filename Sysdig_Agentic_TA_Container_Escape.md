@@ -93,17 +93,19 @@ It should answer to enumeration of /info and /containers/json, log every request
 
 ### Agentic Container Escape 
 Behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
+- Container-escape and service-account-replay fingerprints
 - Combined with usage of shells with -c parameter. 
 "sh -c", "bash  -c" , etc.
 - Interactions with the kubernetes serviceaccount token `/var/run/secrets/kubernetes.io/serviceaccount/token`
 
 - Combinging these in Correlation rules looking for probing, container escape, docker socket access all in a short time window.
 
+### Log Sources
 **Telemetry Requirements** 
 
-- Runtime security
-- Container-escape and service-account-replay fingerprints
-- Kubernetes audit logs
+- Runtime security (ebpf:syscalls)
+- Docker Container create (docker:daemon) (docker:events)
+- Kubernetes audit logs (kubernetes:apiserver)
 
 ---
 ## 7. Citations
