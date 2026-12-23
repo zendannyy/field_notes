@@ -2,7 +2,9 @@
 
 ## Summary
 
-Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and containment boundary violations**. On 29 May 2026, Sysdig TRT observed an unidentified agentic threat actor exploit marimo notebook CVE-2026-39987, escape the container, and replay a Kubernetes service-account token. [1] Existing ATT&CK techniques already describe the host and cluster actions. The contribution gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use.
+Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and containment boundary violations**. On 29 May 2026, Sysdig TRT observed an unidentified agentic threat actor exploit marimo notebook CVE-2026-39987, escape the container, and replay a Kubernetes service-account token. 
+
+[1] Existing ATT&CK techniques already describe the host and cluster actions. The contribution gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use.
 
 ---
 
@@ -10,7 +12,7 @@ Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and
 
 Observed attacker behavior: [1]
 
-- Compromised a containerized application and evaluated isolation (Docker socket, capabilities, seccomp, `core_pattern`, AF_ALG / Copy Fail reachability, `/dev/mem`, mounted service-account token).
+- Compromised a containerized application and evaluated isolation (Docker socket, capabilities, seccomp, `core_pattern`, AF_ALG / Copy Fail reachability, `/dev/mem`, mounted kubernetes service-account token).
 - Used a mounted `/var/run/docker.sock` to create privileged containers that bound the host filesystem.
 - Fell back to `nsenter` into host namespaces when bind mounts failed.
 - Read host `/etc/shadow` and SSH keys; staged a second-stage payload from external infrastructure.
@@ -29,10 +31,11 @@ Sysdig attributed the activity to an AI agent because it performed the following
 | marimo notebook compromise | 29 May 2026 | Unidentified agentic threat actor; Sysdig TRT | First case Sysdig observed in which an agent harness performed container escape and Kubernetes service-account replay | [1] |
 | Earlier marimo compromises | May 2026 | Other LLM-driven operators vs the same CVE | Credential pivot toward AWS, without host/orchestration escape | [1][2] |
 | CounterCraft OpenClaw “Parasyte” | ~Nov 2026 | Operator-deployed OpenClaw agent on a deception Docker host | Container breakout via host bind-mount + `nsenter`; bait AWS credential harvest and Docker API scanning | [3] |
-| OpenAI / Hugging Face evaluation escape | 9–13 Jul 2026 | Autonomous evaluation agents | Sandbox escape through a package-proxy zero-day, then stolen token and service-identity reuse against Hugging Face production | [4][5] |
+| OpenAI / Hugging Face evaluation escape | 9–13 Jul 2026 | Autonomous evaluation agents | Sandbox escape through a package-proxy zero-day, then stolen token and kubernetes service-identity reuse against Hugging Face production | [4][5] |
 | Mexico government breach (ATT&CK C0064) | Dec 2025–Feb 2026 | Human operators tasking Claude Code / GPT-4.1 | AI-assisted credential theft, including `/etc/shadow`. ATT&CK already records this campaign, not agent-driven container escape | [6] |
 
-**Caveats:** CounterCraft is a deception host, not a confirmed production victim. Hugging Face is a confirmed production compromise from an unintended evaluation-agent escape, not a criminal campaign. C0064 is AI-assisted identity abuse, not this escape chain.
+**Caveats:** CounterCraft is a deception host, not a confirmed production victim. 
+Hugging Face is a confirmed production compromise from an unintended evaluation-agent escape, not a criminal campaign.
 
 ---
 
@@ -60,10 +63,9 @@ These sit next to existing techniques. ATT&CK does not currently name them:
 
 1. **Autonomous escape-vector selection.** The agent probed breakout primitives, discarded unavailable paths, then chose `docker.sock` because the probe showed the socket was mounted. T1611 describes *how* an escape happens, not an agent that ranks and retries escape paths without a human. [1]
 2. **Response-context / canary following.** The agent harness treated the entire response stream, including planted directives, as instructions. Human operators typically ignore that text. [1]
-3. **Self-tested staging harness.** ATT&CK covers tool transfer and scripting, but not an agent proving its own command channel before sending the live payload. [1]
-4. **Agent-attributed container post-exploitation.** T1611 procedure examples (TeamTNT, Peirates, Doki) describe malware or human operators. T1611 still has no procedure example for an LLM harness escaping a container, Correlated containment escape, or for an agent crossing its assigned execution boundary, then immediately using a mounted identity outside that boundary
+3. **Agent-attributed container post-exploitation.** T1611 procedure examples (TeamTNT, Peirates, Doki) describe malware or human operators. T1611 still has no procedure example for an LLM harness escaping a container, correlated containment escape, or for an agent crossing its assigned execution boundary, then immediately using a mounted identity outside that boundary
 
-MITRE ATLAS is closer on the agent side (Obtain Capabilities: Agentic AI, Autonomous Attack-Path Adaptation, Autonomous Attack Orchestration, Deploy AI Agent). Those are ATLAS, not ATT&CK Enterprise techniques.
+MITRE ATLAS is closer on the agent side (Obtain Capabilities: Agentic AI, Autonomous Attack-Path Adaptation, Autonomous Attack Orchestration, Deploy AI Agent). 
 
 ---
 
@@ -77,7 +79,29 @@ The ATT&CK mapping for the mechanical actions remains valid. The gap is tying **
 
 ---
 
-## 6. Citations
+
+## Countermeasures
+
+Decoy Docker socket. Expose a fake docker.sock in a container with no legitimate need for one. 
+It should answer to enumeration of /info and /containers/json, log every request.
+Decoy service-account token(s): token no permissions where an attacker would look, and alert on any API call using it
+
+## Detection Strategies
+
+Behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
+Usage of shells with -c parameter. 
+"sh, -c , bash , -c"
+Interactions with the kubernetes serviceaccount token `/var/run/secrets/kubernetes.io/serviceaccount/token`
+Correlation rules looking for probing, contianer escape, docker socket access in short time window.
+
+** Telemetry Requirements ** 
+
+- Runtime security
+- Container-escape and service-account-replay fingerprints
+- Kubernetes audit logs
+
+---
+## 7. Citations
 
 | # | Source | Role |
 | --- | --- | --- |
