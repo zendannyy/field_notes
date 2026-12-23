@@ -88,11 +88,18 @@ It should answer to enumeration of /info and /containers/json, log every request
 
 ## Detection Strategies
 
-Some behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
-- Usage of shells with -c parameter. 
-"sh -c , bash  -c"
+### Repeated probing followed by Docker Socket breakout
+- enumeration of /.dockerenv, /proc/1/cgroup
+- enumeration of seccomp profiles
+- Combined with usage of shells with -c parameter. 
+
+### Agentic Container Escape 
+Behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
+- Combined with usage of shells with -c parameter. 
+"sh -c", "bash  -c" , etc.
 - Interactions with the kubernetes serviceaccount token `/var/run/secrets/kubernetes.io/serviceaccount/token`
-- Correlation rules looking for probing, container escape, docker socket access all in a short time window.
+
+- Combinging these in Correlation rules looking for probing, container escape, docker socket access all in a short time window.
 
 **Telemetry Requirements** 
 
