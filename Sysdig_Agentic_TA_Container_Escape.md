@@ -2,9 +2,12 @@
 
 ## Summary
 
-Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and containment boundary violations**. On 29 May 2026, Sysdig TRT observed an unidentified agentic threat actor exploit marimo notebook CVE-2026-39987, escape the container, and replay a Kubernetes service-account token. 
+Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and containment boundary violations**. 
 
-[1] Existing ATT&CK techniques already describe the host and cluster actions. The contribution gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use.
+On 29 May 2026, Sysdig TRT observed an unidentified agentic threat actor exploit marimo notebook CVE-2026-39987, escape the container, and replay a Kubernetes service-account token. This will focus on the latter two pieces of the attack.
+Supporting research inlcuded below.
+
+[1] Existing ATT&CK techniques already describe the host and cluster actions. The current gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use. 
 
 ---
 
@@ -18,10 +21,11 @@ Observed attacker behavior: [1]
 - Read host `/etc/shadow` and SSH keys; staged a second-stage payload from external infrastructure.
 - Read the pod service-account token and replayed it against the in-cluster API to dump namespace Secrets (database credentials, AWS keys, an OpenAI API key, a Slack webhook, SSH keys).
 
-Sysdig attributed the activity to an AI agent because it performed the following 
-(1) acted on a canary planted in a JSON error response, 
-(2) echoed an invisible escape-sequence directive from the raw shell stream, and 
-(3) unit-tested a base64 staging channel (`hello`, then chunked `hello`/`world`) before sending the real escape and Kubernetes scripts. [1]
+Sysdig Threat Research Team attributed the activity to an AI agent because it performed the following 
+
+- 1. acted on a canary planted in a JSON error response 
+- 2. echoed an invisible escape-sequence directive from the raw shell stream (confirmation of reading the raw byte stream), and 
+- 3. unit-tested a base64 staging channel (`hello`, then chunked `hello`/`world`) before then sending the real escape and Kubernetes scripts. [1]
 ---
 
 ## 2. References or other evidence of real adversary use
@@ -41,14 +45,12 @@ Hugging Face is a confirmed production compromise from an unintended evaluation-
 
 ## 3. Closest existing MITRE ATT&CK techniques
 
-| Technique | Match to Sysdig |
+| Technique | Match |
 | --- | --- |
-| [T1611 Escape to Host](https://attack.mitre.org/techniques/T1611/) | Privileged container + host bind + `nsenter` |
+| [T1611 Escape to Host](https://attack.mitre.org/techniques/T1611/) | Privileged container + host bind + `nsenter` | TeamTNT
 | [T1610 Deploy Container](https://attack.mitre.org/techniques/T1610/) | Privileged containers created via the socket; host commands baked in; output read back |
 | [T1613 Container and Resource Discovery](https://attack.mitre.org/techniques/T1613/) | Docker daemon enumeration; Kubernetes identity check |
 | [T1552.007 Unsecured Credentials: Container API](https://attack.mitre.org/techniques/T1552/007/) | Token read + `list/get` of namespace Secrets |
-| [T1550.001 Application Access Token](https://attack.mitre.org/techniques/T1550/001/) | Service-account bearer token replay to `kubernetes.default.svc` |
-| [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | marimo CVE-2026-39987 initial access |
 | [T1003.008 OS Credential Dumping: /etc/passwd and /etc/shadow](https://attack.mitre.org/techniques/T1003/008/) | Post-escape `/etc/shadow` read |
 | [T1552.004 Unsecured Credentials: Private Keys](https://attack.mitre.org/techniques/T1552/004/) | Deploy-user `id_ed25519` after host bind |
 | [T1588.007 Obtain Capabilities: Artificial Intelligence](https://attack.mitre.org/techniques/T1588/007/) | Acquisition of the agent harness, not the escape itself |
@@ -65,36 +67,34 @@ These sit next to existing techniques. ATT&CK does not currently name them:
 2. **Response-context / canary following.** The agent harness treated the entire response stream, including planted directives, as instructions. Human operators typically ignore that text. [1]
 3. **Agent-attributed container post-exploitation.** T1611 procedure examples (TeamTNT, Peirates, Doki) describe malware or human operators. T1611 still has no procedure example for an LLM harness escaping a container, correlated containment escape, or for an agent crossing its assigned execution boundary, then immediately using a mounted identity outside that boundary
 
-MITRE ATLAS is closer on the agent side (Obtain Capabilities: Agentic AI, Autonomous Attack-Path Adaptation, Autonomous Attack Orchestration, Deploy AI Agent). 
-
+MITRE ATLAS is closer on the agent side (Obtain Capabilities: Agentic AI, Autonomous Attack-Path Adaptation, Autonomous Attack Orchestration). 
 ---
 
 ## 5. How this behavior differs from existing ATT&CK techniques
 
 ATT&CK already explains **what happened on the host and cluster**. A TeamTNT-style intrusion can look similar in process, file, and API telemetry.
 
-The difference is **who drove the chain**. This operator enumerated options, dropped failed paths, and switched primitives after each result. Classic T1611 detections do not require evidence that an autonomous agent chose that escape after probing isolation. Classic T1550.001 / T1552.007 detections do not capture token use **immediately after** the same agent left its container. The canary, raw-stream echo, and unit-tested staging are attribution cues, not new host exploits. [1]
+The difference is **who drove the chain**. This operator enumerated options, dropped failed paths, and switched primitives after each result. Classic T1611 detections do not require evidence that an autonomous agent chose that escape after probing isolation. Classic T1552.007 detections do not capture token use **immediately after** the same agent left its container. The canary, raw-stream echo, and unit-tested staging are attribution cues. [1]
 
-The ATT&CK mapping for the mechanical actions remains valid. The gap is tying **agent identity + containment boundary + subsequent unauthorized identity use** into one behavior.
+The ATT&CK mapping for the mechanical actions remains valid. The gap here is tying **agent identity + containment boundary and/or subsequent unauthorized identity use** into one behavior.
 
 ---
 
-
 ## Countermeasures
 
-Decoy Docker socket. Expose a fake docker.sock in a container with no legitimate need for one. 
+- Decoy Docker socket. Expose a fake docker.sock in a container with no legitimate need for one. 
 It should answer to enumeration of /info and /containers/json, log every request.
-Decoy service-account token(s): token no permissions where an attacker would look, and alert on any API call using it
+- Decoy service-account token(s): token with no permissions, and alert on any API call using it
 
 ## Detection Strategies
 
-Behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
-Usage of shells with -c parameter. 
-"sh, -c , bash , -c"
-Interactions with the kubernetes serviceaccount token `/var/run/secrets/kubernetes.io/serviceaccount/token`
-Correlation rules looking for probing, contianer escape, docker socket access in short time window.
+Some behavioral fingerprints such as curl commandline to `/var/run/docker.sock`
+- Usage of shells with -c parameter. 
+"sh -c , bash  -c"
+- Interactions with the kubernetes serviceaccount token `/var/run/secrets/kubernetes.io/serviceaccount/token`
+- Correlation rules looking for probing, container escape, docker socket access all in a short time window.
 
-** Telemetry Requirements ** 
+**Telemetry Requirements** 
 
 - Runtime security
 - Container-escape and service-account-replay fingerprints
@@ -105,9 +105,9 @@ Correlation rules looking for probing, contianer escape, docker socket access in
 
 | # | Source | Role |
 | --- | --- | --- |
-| 1 | [Sysdig — Agentic threat actor hits the orchestration plane](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) | Primary malicious case |
-| 2 | [Sysdig — AI agent at the wheel](https://www.sysdig.com/blog/ai-agent-at-the-wheel-how-an-attacker-used-llms-to-move-from-a-cve-to-an-internal-database-in-4-pivots) | Earlier LLM-driven marimo AWS pivot |
-| 3 | [CounterCraft — The Parasite That Ate Itself](https://www.countercraftsec.com/blog/openclaw-malware-ai-agent-attack/) | Deception-host OpenClaw breakout |
-| 4 | [Hugging Face — Anatomy of a Frontier Lab Agent Intrusion](https://huggingface.co/blog/agent-intrusion-technical-timeline) | Production follow-on after the sandbox escape |
+| 1 | [Sysdig: Agentic threat actor hits the orchestration plane](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) | Primary malicious case |
+| 2 | [Sysdig: AI agent at the wheel](https://www.sysdig.com/blog/ai-agent-at-the-wheel-how-an-attacker-used-llms-to-move-from-a-cve-to-an-internal-database-in-4-pivots) | Earlier LLM-driven marimo AWS pivot |
+| 3 | [CounterCraft: The Parasite That Ate Itself](https://www.countercraftsec.com/blog/openclaw-malware-ai-agent-attack/) | Deception-host OpenClaw breakout |
+| 4 | [Hugging Face: Anatomy of a Frontier Lab Agent Intrusion](https://huggingface.co/blog/agent-intrusion-technical-timeline) | Production follow-on after the sandbox escape |
 | 5 | [MITRE ATT&CK C0064](https://attack.mitre.org/campaigns/C0064/) | AI-assisted identity abuse already in ATT&CK |
 | 6 | [MITRE ATT&CK T1550.001](https://attack.mitre.org/techniques/T1550/001/) | Token-replay technique and container-mounted token analytic |
