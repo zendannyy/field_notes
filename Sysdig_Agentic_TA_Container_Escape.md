@@ -7,7 +7,7 @@ Contribution areas: **Identity and privilege abuse by AI agents**; **Sandbox and
 On 29 May 2026, Sysdig TRT observed an unidentified agentic threat actor exploit marimo notebook CVE-2026-39987, escape the container, and replay a Kubernetes service-account token. This will focus on the latter two pieces of the attack.
 Supporting research inlcuded below.
 
-[1] Existing ATT&CK techniques already describe the host and cluster actions. The current gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use. 
+[Existing ATT&CK techniques already describe the host and cluster actions. The current gap is attributing those actions to an autonomous agent and correlating containment escape with subsequent unauthorized identity use. 
 
 ---
 
@@ -28,15 +28,15 @@ Sysdig Threat Research Team attributed the activity to an AI agent because it pe
 - 3. unit-tested a base64 staging channel (`hello`, then chunked `hello`/`world`) before then sending the real escape and Kubernetes scripts. [1]
 ---
 
-## 2. References or other evidence of real adversary use
+## 2. References and other evidence of real adversary use
 
 | Case | Date | Who / what | Behavior in scope | Source |
 | --- | --- | --- | --- | --- |
 | marimo notebook compromise | 29 May 2026 | Unidentified agentic threat actor; Sysdig TRT | First case Sysdig observed in which an agent harness performed container escape and Kubernetes service-account replay | [1] |
 | Earlier marimo compromises | May 2026 | Other LLM-driven operators vs the same CVE | Credential pivot toward AWS, without host/orchestration escape | [1][2] |
 | CounterCraft OpenClaw “Parasyte” | ~Nov 2026 | Operator-deployed OpenClaw agent on a deception Docker host | Container breakout via host bind-mount + `nsenter`; bait AWS credential harvest and Docker API scanning | [3] |
-| OpenAI / Hugging Face evaluation escape | 9–13 Jul 2026 | Autonomous evaluation agents | Sandbox escape through a package-proxy zero-day, then stolen token and kubernetes service-identity reuse against Hugging Face production | [4][5] |
-| Mexico government breach (ATT&CK C0064) | Dec 2025–Feb 2026 | Human operators tasking Claude Code / GPT-4.1 | AI-assisted credential theft, including `/etc/shadow`. ATT&CK already records this campaign, not agent-driven container escape | [6] |
+| OpenAI / Hugging Face evaluation escape | 9–13 Jul 2026 | Autonomous evaluation agents | Sandbox escape through a package-proxy zero-day, then stolen token and kubernetes service-identity reuse against Hugging Face production | [4] |
+| Mexico government breach (ATT&CK C0064) | Dec 2025–Feb 2026 | Human operators tasking Claude Code / GPT-4.1 | AI-assisted credential theft, including `/etc/shadow`. ATT&CK already records this campaign, not agent-driven container escape | [5] |
 
 **Caveats:** CounterCraft is a deception host, not a confirmed production victim. 
 Hugging Face is a confirmed production compromise from an unintended evaluation-agent escape, not a criminal campaign.
@@ -48,14 +48,12 @@ Hugging Face is a confirmed production compromise from an unintended evaluation-
 | Technique | Match |
 | --- | --- |
 | [T1611 Escape to Host](https://attack.mitre.org/techniques/T1611/) | Privileged container + host bind + `nsenter` | TeamTNT
-| [T1610 Deploy Container](https://attack.mitre.org/techniques/T1610/) | Privileged containers created via the socket; host commands baked in; output read back |
 | [T1613 Container and Resource Discovery](https://attack.mitre.org/techniques/T1613/) | Docker daemon enumeration; Kubernetes identity check |
 | [T1552.007 Unsecured Credentials: Container API](https://attack.mitre.org/techniques/T1552/007/) | Token read + `list/get` of namespace Secrets |
-| [T1003.008 OS Credential Dumping: /etc/passwd and /etc/shadow](https://attack.mitre.org/techniques/T1003/008/) | Post-escape `/etc/shadow` read |
-| [T1552.004 Unsecured Credentials: Private Keys](https://attack.mitre.org/techniques/T1552/004/) | Deploy-user `id_ed25519` after host bind |
+| [T1003.008 OS Credential Dumping: /etc/passwd and /etc/shadow](https://attack.mitre.org/techniques/T1003/008/) | Post-escape `/etc/shadow` read, at the OS level|
 | [T1588.007 Obtain Capabilities: Artificial Intelligence](https://attack.mitre.org/techniques/T1588/007/) | Acquisition of the agent harness, not the escape itself |
 
-T1550.001 analytic AN0530 already mentions compromised service-account tokens mounted inside containers. [7]
+T1550.001 analytic AN0530 already mentions compromised service-account tokens mounted inside containers.
 
 ---
 
